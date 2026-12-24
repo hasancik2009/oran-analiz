@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 LIGLER = {"E0": "İngiltere", "SP1": "İspanya", "I1": "İtalya",
           "D1": "Almanya", "F1": "Fransa", "T1": "Türkiye"}
 SEZONLAR = ["2122", "2223", "2324", "2425", "2526", "2627"]  # son 5 + bu sezon
-TOLERANS = 0.0  # 0 = birebir aynı; az sonuç çıkarsa 0.05 yapın
+TOLERANS = 0.5  # 0 = birebir aynı; az sonuç çıkarsa 0.05 yapın
 KOK = "https://www.football-data.co.uk/"
 
 
