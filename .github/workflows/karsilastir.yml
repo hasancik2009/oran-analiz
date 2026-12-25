@@ -1,10 +1,10 @@
 name: oran-karsilastir
 on:
   schedule:
-    - cron: "0 18 * * 2,5"
+    - cron: "0 6,18 * * *"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 jobs:
@@ -16,6 +16,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 oran_karsilastir.py
+      - run: python3 oran_hareket.py
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+      - run: |
+          git config user.name oran-bot
+          git config user.email oran-bot@users.noreply.github.com
+          git add oranlar.json
+          git diff --cached --quiet || (git commit -m oranlar && git push)
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
