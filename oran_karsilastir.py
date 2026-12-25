@@ -1,52 +1,110 @@
 #!/usr/bin/env python3
-"""Yaklaşan maçların açılışa yakın 1-X-2 oranlarını (Bet365) geçmişte
-aynı oranla açılan maçlarla karşılaştırır. Kaynak: football-data.co.uk"""
+"""Yaklaşan maçları, geçmişte benzer Bet365 oranıyla açılan maçlarla karşılaştırır.
+Kaynak: football-data.co.uk"""
 import csv, html, io, os, urllib.request
 from datetime import datetime, timedelta, timezone
 
-LIGLER = {"E0": "İngiltere", "SP1": "İspanya", "I1": "İtalya",
-          "D1": "Almanya", "F1": "Fransa", "T1": "Türkiye",
-          "N1": "Hollanda", "P1": "Portekiz"}
-SEZONLAR = ["2122", "2223", "2324", "2425", "2526", "2627"]  # son 5 + bu sezon
-TOLERANS = 0.05  # 0 = birebir aynı; az sonuç çıkarsa 0.05 yapın
+LIGLER = {"E0": "İngiltere", "SP1": "İspanya", "I1": "İtalya", "D1": "Almanya",
+          "F1": "Fransa", "T1": "Türkiye", "N1": "Hollanda", "P1": "Portekiz",
+          "B1": "Belçika", "SC0": "İskoçya", "G1": "Yunanistan"}
+# 10 tam sezon + devam eden sezon
+SEZONLAR = [f"{y % 100:02d}{(y + 1) % 100:02d}" for y in range(2016, 2027)]
+TOLERANS = 0.05       # 1-X-2 oranlarında izin verilen fark
+TOLERANS_UST = 0.10   # 2.5 üst oranında izin verilen fark
 KOK = "https://www.football-data.co.uk/"
 
 
 def csv_indir(yol):
     istek = urllib.request.Request(KOK + yol, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(istek, timeout=60) as c:
-        metin = c.read().decode("utf-8-sig", errors="replace")
-    return list(csv.DictReader(io.StringIO(metin)))
+    for deneme in (1, 2):
+        try:
+            with urllib.request.urlopen(istek, timeout=60) as c:
+                metin = c.read().decode("utf-8-sig", errors="replace")
+            return list(csv.DictReader(io.StringIO(metin)))
+        except Exception as hata:
+            print("İndirilemedi:", yol, hata)
+    if yol == "fixtures.csv":
+        raise SystemExit("Fikstür indirilemedi.")
+    return []
 
 
-def oran(satir):
+def sayi(m, anahtar):
     try:
-        return tuple(float(satir[k]) for k in ("B365H", "B365D", "B365A"))
+        return float(m[anahtar])
     except (KeyError, TypeError, ValueError):
         return None
 
 
+def oran(m, ek=""):
+    o = tuple(sayi(m, f"B365{ek}{k}") for k in "HDA")
+    return None if None in o else o
+
+
+def tarih(m):
+    g = m["Date"]
+    return datetime.strptime(g, "%d/%m/%Y" if len(g) == 10 else "%d/%m/%y")
+
+
+def yuzde(liste, kosul):
+    x = sum(1 for m in liste if kosul(m))
+    return f"{x} (%{100 * x / len(liste):.0f})"
+
+
+def toplam_ort(liste, a, b):
+    v = [sayi(m, a) + sayi(m, b) for m in liste
+         if sayi(m, a) is not None and sayi(m, b) is not None]
+    return f"{sum(v) / len(v):.1f}" if v else "yok"
+
+
+def gol(m):
+    return int(m["FTHG"]), int(m["FTAG"])
+
+
 def ozet(mac, gecmis):
-    hedef = oran(mac)
+    hedef, ust = oran(mac), sayi(mac, "B365>2.5")
     benzer = [m for m in gecmis
               if all(abs(a - b) <= TOLERANS + 1e-9 for a, b in zip(oran(m), hedef))]
-    baslik = (f'{LIGLER[mac["Div"]]} {mac["Date"]}\n{mac["HomeTeam"]} - {mac["AwayTeam"]}\n'
-              f'Oran: {hedef[0]} / {hedef[1]} / {hedef[2]}\n')
+    satir = [f'{LIGLER[mac["Div"]]} {mac["Date"]}',
+             f'{mac["HomeTeam"]} - {mac["AwayTeam"]}',
+             f"Oran: {hedef[0]} / {hedef[1]} / {hedef[2]}"]
+    if ust:
+        satir.append(f'2.5 Üst/Alt oranı: {ust} / {mac.get("B365<2.5") or "-"}')
     n = len(benzer)
     if not n:
-        return baslik + "Aynı oranlı geçmiş maç yok."
-    say = lambda kosul: sum(1 for m in benzer if kosul(m))
-    gol = lambda m: (int(m["FTHG"]), int(m["FTAG"]))
-    olcu = [("MS1", say(lambda m: m["FTR"] == "H")),
-            ("MSX", say(lambda m: m["FTR"] == "D")),
-            ("MS2", say(lambda m: m["FTR"] == "A")),
-            ("2.5 Üst", say(lambda m: sum(gol(m)) > 2)),
-            ("KG Var", say(lambda m: min(gol(m)) > 0))]
-    metin = baslik + f"Benzer maç: {n}" + (" (çok az!)" if n < 20 else "") + "\n"
-    metin += "\n".join(f"{ad}: {x} (%{100 * x / n:.0f})" for ad, x in olcu)
-    for m in benzer[-5:]:
-        metin += f'\n• {m["Date"]} {m["HomeTeam"]} {m["FTHG"]}-{m["FTAG"]} {m["AwayTeam"]}'
-    return metin
+        return "\n".join(satir + ["Benzer oranlı geçmiş maç yok."])
+    satir += [f"Benzer maç: {n}" + (" (çok az!)" if n < 20 else ""),
+              "MS1: " + yuzde(benzer, lambda m: m["FTR"] == "H"),
+              "MSX: " + yuzde(benzer, lambda m: m["FTR"] == "D"),
+              "MS2: " + yuzde(benzer, lambda m: m["FTR"] == "A"),
+              "2.5 Üst: " + yuzde(benzer, lambda m: sum(gol(m)) > 2),
+              "KG Var: " + yuzde(benzer, lambda m: min(gol(m)) > 0),
+              "Maç başı korner: " + toplam_ort(benzer, "HC", "AC"),
+              "Maç başı sarı kart: " + toplam_ort(benzer, "HY", "AY")]
+
+    if ust:
+        ikili = [m for m in benzer if sayi(m, "B365>2.5")
+                 and abs(sayi(m, "B365>2.5") - ust) <= TOLERANS_UST + 1e-9]
+        satir += ["", f"2.5 ÜST ORANI DA BENZER: {len(ikili)} maç"]
+        if ikili:
+            satir += ["MS1: " + yuzde(ikili, lambda m: m["FTR"] == "H"),
+                      "MSX: " + yuzde(ikili, lambda m: m["FTR"] == "D"),
+                      "MS2: " + yuzde(ikili, lambda m: m["FTR"] == "A"),
+                      "2.5 Üst: " + yuzde(ikili, lambda m: sum(gol(m)) > 2)]
+
+    kapanisli = [m for m in benzer if oran(m, "C")]
+    if kapanisli:
+        satir += ["", f"KAPANIŞ ORANI ({len(kapanisli)} maçta var)"]
+        for i, (ad, sonuc) in enumerate((("MS1", "H"), ("MS2", "A"))):
+            k = 0 if sonuc == "H" else 2
+            dusen = [m for m in kapanisli if oran(m, "C")[k] < oran(m)[k]]
+            if dusen:
+                satir.append(f"{ad} oranı düşen {len(dusen)} maçta {ad}: "
+                             + yuzde(dusen, lambda m: m["FTR"] == sonuc))
+
+    satir.append("")
+    satir += [f'• {m["Date"]} {m["HomeTeam"]} {m["FTHG"]}-{m["FTAG"]} {m["AwayTeam"]}'
+              for m in benzer[-5:]]
+    return "\n".join(satir)
 
 
 SAYFA = """<!doctype html><html lang="tr"><meta charset="utf-8">
@@ -71,11 +129,15 @@ def sayfa_yaz(kartlar):
 def main():
     gecmis = [m for s in SEZONLAR for lig in LIGLER
               for m in csv_indir(f"mmz4281/{s}/{lig}.csv")
-              if oran(m) and m.get("FTR") and m.get("FTHG") and m.get("FTAG")]
+              if m.get("Date") and oran(m) and m.get("FTR") and m.get("FTHG") and m.get("FTAG")]
+    gecmis.sort(key=tarih)
     gelecek = [m for m in csv_indir("fixtures.csv")
                if m.get("Div") in LIGLER and oran(m) and not m.get("FTR")]
+    print("Geçmiş maç:", len(gecmis), "| yaklaşan:", len(gelecek))
     kartlar = [ozet(mac, gecmis) for mac in gelecek]
-    sayfa_yaz(kartlar or ["Listede bu 6 ligden oranı açıklanmış maç yok."])
+    if not kartlar:
+        kartlar = ["Listede oranı açıklanmış maç yok."]
+    sayfa_yaz([f"Veri tabanı: {len(gecmis)} geçmiş maç"] + kartlar)
 
 
 if __name__ == "__main__":

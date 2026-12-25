@@ -34,7 +34,7 @@ def takim_ozeti(takim, maclar):
 def sut_korner(takim, maclar):
     son = [m for m in maclar if takim in (m["HomeTeam"], m["AwayTeam"])][-SON:]
     parca = []
-    for ad, e, d in (("şut", "HS", "AS"), ("isabetli", "HST", "AST"), ("korner", "HC", "AC")):
+    for ad, e, d in (("şut", "HS", "AS"), ("isabetli", "HST", "AST"), ("korner", "HC", "AC"), ("sarı kart", "HY", "AY")):
         v = [int(m[e if m["HomeTeam"] == takim else d]) for m in son if m.get(e) and m.get(d)]
         parca.append(f"{ad} {sum(v) / len(v):.1f}" if v else f"{ad} yok")
     return f"{takim}: " + " · ".join(parca)
@@ -67,7 +67,7 @@ def ek_bilgi(ev, dep, maclar, tablolar):
     satir = ["", "", f"SON {SON} LİG MAÇI (eskiden yeniye)",
              takim_ozeti(ev, maclar), takim_ozeti(dep, maclar), "", "ARALARINDA"]
     satir[2:2] = ["PUAN DURUMU", sira(ev, tablolar), sira(dep, tablolar), ""]
-    satir[-1:-1] = [f"ŞUT VE KORNER (son {SON} ortalaması)",
+    satir[-1:-1] = [f"ŞUT, KORNER, SARI KART (son {SON} ortalaması)",
                     sut_korner(ev, maclar), sut_korner(dep, maclar), ""]
     satir += [f'{m["Date"]} {m["HomeTeam"]} {m["FTHG"]}-{m["FTAG"]} {m["AwayTeam"]}'
               for m in reversed(ara)] or ["Kayıt yok."]
