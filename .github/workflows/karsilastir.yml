@@ -20,10 +20,16 @@ jobs:
       - run: python3 oran_hareket.py
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+      - run: pip install pillow requests
+      - run: python3 oran_afis.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - run: |
           git config user.name oran-bot
           git config user.email oran-bot@users.noreply.github.com
           git add oranlar.json
+          if [ -f afis_son.txt ]; then git add afis_son.txt; fi
           git diff --cached --quiet || (git commit -m oranlar && git push)
       - uses: actions/upload-pages-artifact@v3
         with:
