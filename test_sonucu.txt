@@ -1,0 +1,25 @@
+Test edilen maç: 10985 (en az 30 benzeri olanlar)
+
+TAHMİN HATASI (küçük olan daha iyi)
+  Oranın söylediği : 0.5972
+  Benzer maçlar    : 0.6067
+
+BENZER MAÇLAR ORANDAN YÜKSEK DEDİĞİNDE OYNASAYDIK
+  1-X-2, fark ≥ 3 puan: 9684 bahis · getiri %-3.7 (aralık %-6.5 .. %-0.9)
+  1-X-2, fark ≥ 5 puan: 6525 bahis · getiri %-2.4 (aralık %-5.9 .. %+1.0)
+  1-X-2, fark ≥ 10 puan: 2087 bahis · getiri %-4.9 (aralık %-10.7 .. %+0.9)
+  2.5 Üst, fark ≥ 3 puan: 3999 bahis · getiri %-5.5 (aralık %-8.5 .. %-2.6)
+  2.5 Üst, fark ≥ 5 puan: 2995 bahis · getiri %-7.6 (aralık %-11.1 .. %-4.2)
+  2.5 Üst, fark ≥ 10 puan: 1111 bahis · getiri %-7.2 (aralık %-12.9 .. %-1.5)
+
+SÖYLENEN YÜZDE -> GERÇEKLEŞEN
+  %0-10: ortalama %6.9 dedi, %9.6 oldu (1547 tahmin)
+  %10-20: ortalama %15.4 dedi, %18.9 oldu (4442 tahmin)
+  %20-30: ortalama %25.5 dedi, %27.1 oldu (10316 tahmin)
+  %30-40: ortalama %34.3 dedi, %32.4 oldu (7430 tahmin)
+  %40-50: ortalama %44.3 dedi, %42.0 oldu (4118 tahmin)
+  %50-60: ortalama %54.3 dedi, %52.1 oldu (2571 tahmin)
+  %60-70: ortalama %64.4 dedi, %61.7 oldu (1310 tahmin)
+  %70-80: ortalama %74.7 dedi, %73.1 oldu (735 tahmin)
+  %80-90: ortalama %83.3 dedi, %78.7 oldu (456 tahmin)
+  %90-100: ortalama %91.1 dedi, %73.3 oldu (30 tahmin)
