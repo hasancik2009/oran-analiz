@@ -16,6 +16,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 oran_karsilastir.py
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
       - run: python3 oran_form.py
       - run: python3 oran_hareket.py
         env:
@@ -37,3 +39,4 @@ jobs:
           path: site
       - id: pages
         uses: actions/deploy-pages@v4
+
