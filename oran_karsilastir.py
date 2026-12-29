@@ -142,6 +142,9 @@ def main():
     # Başlamış maçları çıkar (fikstür saatleri İngiltere saatidir)
     simdi = datetime.now(ZoneInfo("Europe/London")).replace(tzinfo=None)
     gelecek = [m for m in gelecek if baslama(m) > simdi]
+    import oran_bulten
+    gelecek += oran_bulten.ekle(gelecek, gecmis)
+    gelecek.sort(key=baslama)
     print("Geçmiş maç:", len(gecmis), "| yaklaşan:", len(gelecek))
     kartlar = [ozet(mac, gecmis) for mac in gelecek]
     if not kartlar:

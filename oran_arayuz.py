@@ -26,9 +26,10 @@ function defterCiz(){
   let kar=0,biten=0,tutan=0;
   const satirlar=defter.map((b,i)=>{
     const s=V.sonuc[b.tarih+'|'+b.mac];let durum='bekliyor';
-    if(s){const ok=b.i==3?s[1]>2:s[0]=='HDA'[b.i];const k=ok?100*(b.oran-1):-100;
+    if(s||b.el!=null){const ok=s?(b.i==3?s[1]>2:s[0]=='HDA'[b.i]):b.el;const k=ok?100*(b.oran-1):-100;
       kar+=k;biten++;tutan+=ok;durum=(ok?'✓ +':'✗ ')+k.toFixed(0)+' TL'}
     const p=el('p',`${b.tarih} ${b.mac.replace('|',' - ')} · ${AD[b.i]} @ ${b.oran} · ${durum} `);
+    if(!s){for(const [ad,v] of [['Tuttu',true],['Tutmadı',false]]){const y=el('button',ad);y.onclick=()=>{b.el=v;sakla();defterCiz()};p.append(y)}}
     if(!s){const x=el('button','Sil');x.onclick=()=>{defter.splice(i,1);sakla();defterCiz()};p.append(x)}
     return p;
   });
@@ -88,6 +89,10 @@ def main():
         for m in ok.csv_indir(f"mmz4281/{ok.SEZONLAR[-1]}/{lig}.csv"):
             if m.get("Date") and m.get("FTR") and m.get("FTHG") and m.get("FTAG"):
                 sonuc[f'{m["Date"]}|{m["HomeTeam"]}|{m["AwayTeam"]}'] = [m["FTR"], sum(ok.gol(m))]
+    ek = Path("bulten.json")
+    for m in json.loads(ek.read_text()) if ek.exists() else []:
+        zaman = ok.baslama(m).replace(tzinfo=ZoneInfo("Europe/London"))
+        saat[f'{m["Date"]}|{m["HomeTeam"]}|{m["AwayTeam"]}'] = zaman.isoformat()
     veri = json.dumps({"saat": saat, "sonuc": sonuc}).replace("<", "\\u003c")
     sayfa = Path("site/index.html")
     sayfa.write_text(sayfa.read_text(encoding="utf-8").replace("</html>", JS.replace("__VERI__", veri) + "</html>"),

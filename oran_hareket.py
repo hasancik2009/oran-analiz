@@ -13,6 +13,11 @@ KAYIT = Path("oranlar.json")
 
 
 def cek(lig, anahtar):
+    onbellek = Path("api.json")  # bülten adımında indirilen veri, kredi harcamaz
+    if onbellek.exists():
+        veri = json.loads(onbellek.read_text())
+        if lig in veri:
+            return veri[lig]
     url = (f"https://api.the-odds-api.com/v4/sports/{lig}/odds?apiKey={anahtar}"
            "&regions=eu&markets=h2h&oddsFormat=decimal")
     with urllib.request.urlopen(url, timeout=30) as c:
