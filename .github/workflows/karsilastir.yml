@@ -1,7 +1,7 @@
 name: oran-karsilastir
 on:
   schedule:
-    - cron: "0 6,18 * * *"
+       - cron: "0 9,15 * * *" 
   workflow_dispatch:
 permissions:
   contents: write
