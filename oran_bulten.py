@@ -1,4 +1,4 @@
-"""Fikstür dosyasında olmayan yaklaşan maçları The Odds API'den ekler (6 lig)."""
+"""Fikstür dosyasında olmayan yaklaşan maçları The Odds API'den ekler (7 lig)."""
 import difflib, json, os, re, statistics, unicodedata, urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -6,7 +6,8 @@ from zoneinfo import ZoneInfo
 
 LIGLER = {"E0": "soccer_epl", "SP1": "soccer_spain_la_liga", "I1": "soccer_italy_serie_a",
           "D1": "soccer_germany_bundesliga", "F1": "soccer_france_ligue_one",
-          "T1": "soccer_turkey_super_league"}
+          "T1": "soccer_turkey_super_league",
+          "P1": "soccer_portugal_primeira_liga"}
 ADLAR = {"manchestercity": "Man City", "manchesterunited": "Man United",
          "nottinghamforest": "Nott'm Forest", "wolverhamptonwanderers": "Wolves",
          "atleticomadrid": "Ath Madrid", "athleticbilbao": "Ath Bilbao",
@@ -15,7 +16,9 @@ ADLAR = {"manchestercity": "Man City", "manchesterunited": "Man United",
          "acmilan": "Milan", "borussiamonchengladbach": "M'gladbach",
          "eintrachtfrankfurt": "Ein Frankfurt", "parissaintgermain": "Paris SG",
          "saintetienne": "St Etienne", "istanbulbasaksehir": "Buyuksehyr",
-         "basaksehir": "Buyuksehyr", "1fckoln": "FC Koln"}
+         "basaksehir": "Buyuksehyr", "1fckoln": "FC Koln",
+         "sportinglisbon": "Sp Lisbon", "sportingcp": "Sp Lisbon", "braga": "Sp Braga",
+         "scbraga": "Sp Braga", "vitoriasc": "Guimaraes", "vitoriaguimaraes": "Guimaraes"}
 
 
 def sade(ad):
